@@ -1,0 +1,15 @@
+{
+  "name": "quizrush",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @quizrush/web",
+    "dev:server": "npm run dev -w @quizrush/server",
+    "build:web": "npm run build -w @quizrush/web",
+    "build:server": "npm run build -w @quizrush/server"
+  }
+}
