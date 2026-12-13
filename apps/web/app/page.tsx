@@ -171,10 +171,25 @@ export default function Home() {
     if (!name.trim() || !socket) return;
     setError("");
     setConnecting(true);
-    socket.emit("create-room", { hostName: name.trim() }, ({ code }) => {
+
+    // 1. Send the event without the callback
+    socket.emit("create-room", { hostName: name.trim() });
+
+    // 2. Listen for the "room-created" event the server sends back
+    const handleRoomCreated = ({ code }: { code: string }) => {
       setConnecting(false);
       router.push(`/lobby/${code}`);
-    });
+    };
+    socket.once("room-created", handleRoomCreated);
+
+    // 3. Add a safety timeout so the button doesn't spin forever if it fails
+    setTimeout(() => {
+      if (connecting) {
+        setConnecting(false);
+        setError("Connection timed out. Please try again.");
+        socket.off("room-created", handleRoomCreated);
+      }
+    }, 8000);
   };
 
   const joinRoom = () => {
